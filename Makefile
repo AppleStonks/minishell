@@ -1,21 +1,25 @@
-CFLAGS = -Wno-implicit-function-declaration
-.PHONY: build clean run
+CFLAGS = -Wall -Wextra -Iinclude 
+.PHONY: all clean
 
-run: build
-	./target/minishell
+FILES = src/main.c src/parser.c
+OBJ_FILES = $(patsubst src/%.c, obj/%.o, $(FILES))
 
-build: minishell
-	
-minishell: obj/main.o
-	@mkdir -p target
-	@gcc obj/main.o -o target/minishell
-		
-obj/main.o: src/main.c
+all: shellprogram
+	@echo "Completed :)"
+
+shellprogram: $(OBJ_FILES)
+	@echo "Linking..."
+	@gcc $(OBJ_FILES) -o $@
+
+obj/%.o: src/%.c
+	@echo "Compiling.."
 	@mkdir -p obj
-	@gcc -c src/main.c -o obj/main.o
+	@gcc $(CFLAGS) -c $< -o $@
 
 clean:
 	@echo "Cleaning..."
-	@rmdir -rf obj/
-	@rmdir -rf target/
+	@rm -rf obj/
+	@rm -rf shellprogram
+	@echo "Cleaned"
+
 
